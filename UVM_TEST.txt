@@ -1,0 +1,62 @@
+`include"defines.sv"
+class alu_base extends uvm_test;
+  alu_environment env;
+  `uvm_component_utils(alu_base)
+
+  function new(string name="alu_base",uvm_component parent);
+    super.new(name,parent);
+  endfunction
+
+  virtual function void build_phase(uvm_phase phase);
+    super.build_phase(phase);
+    env=alu_environment::type_id::create("env",this);
+    uvm_config_db#(uvm_active_passive_enum)::set(this,"env.passive_agent" , "is_active" ,UVM_PASSIVE);
+    uvm_config_db#(uvm_active_passive_enum)::set(this,"env.active_agent","is_active",UVM_ACTIVE);
+  endfunction
+
+  virtual function void end_of_elaboration_phase(uvm_phase phase);
+    super.build_phase(phase);
+    uvm_top.print_topology();
+  endfunction
+
+endclass
+
+class alu_test1 extends alu_base; //1
+
+  `uvm_component_utils(alu_test1)
+  function new(string name="alu_test1",uvm_component parent);
+    super.new(name,parent);
+  endfunction
+
+  virtual task run_phase(uvm_phase phase);
+
+    alu_sequence1 seq;
+    phase.raise_objection(this);
+    seq = alu_sequence1::type_id::create("seq");
+    repeat(10)begin
+      seq.start(env.active_agent.seqr);
+     end
+   phase.drop_objection(this);
+  endtask
+endclass
+
+class alu_test2 extends alu_base;//2
+
+  `uvm_component_utils(alu_test2)
+  function new(string name="alu_test2",uvm_component parent);
+    super.new(name,parent);
+  endfunction
+
+  virtual task run_phase(uvm_phase phase);
+    alu_sequence2 seq1;
+    phase.raise_objection(this);
+
+
+    seq1 = alu_sequence2::type_id::create("seq1");
+    repeat(10)begin
+    seq1.start(env.active_agent.seqr);
+     end
+   // phase.set_drain_time(this, 30ns);
+    phase.drop_objection(this);
+  endtask
+endclass
